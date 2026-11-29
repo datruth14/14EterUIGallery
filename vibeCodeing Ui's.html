@@ -9,23 +9,39 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Comic+Neue:wght@700&family=Fira+Code:wght@400;600&family=Inter:wght@400;600;800&family=Orbitron:wght@600;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Press+Start+2P&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Inter',Arial,sans-serif;background:#f4f5f9;color:#202333;transition:.3s;padding-bottom:50px}
+body{font-family:'Inter',Arial,sans-serif;background:#f4f5f9;color:#202333;transition:.3s;display:flex;min-height:100vh}
 button{cursor:pointer;font:inherit}
-.top{padding:28px 5% 15px;text-align:center}
-.top h1{font-size:32px;margin-bottom:8px}
-.top p{color:#666;margin-bottom:16px}
-.search-bar{max-width:420px;margin:0 auto 16px;position:relative}
-.search-bar input{width:100%;padding:10px 16px;border-radius:10px;border:1px solid #d1d5db;font-size:14px;outline:none}
-.search-bar input:focus{border-color:#6455e9;box-shadow:0 0 0 3px rgba(100,85,233,.15)}
-.switcher{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px auto 30px;max-width:1150px;padding:0 15px;max-height:210px;overflow-y:auto}
-.switcher::-webkit-scrollbar{width:6px}
-.switcher::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
-.switcher button{padding:8px 13px;border:1px solid #ddd;background:white;border-radius:8px;font-size:13px;transition:.2s}
-.switcher button:hover{border-color:#6455e9;transform:translateY(-1px)}
-.switcher button.active{background:#6455e9;color:white;border-color:#6455e9;font-weight:600}
+
+/* APP SHELL + STYLE LIBRARY NAVIGATION */
+.app-shell{display:grid;grid-template-columns:280px minmax(0,1fr);width:100%;min-height:100vh}
+.style-panel{position:sticky;top:0;height:100vh;overflow-y:auto;background:#0f172a;color:#e2e8f0;padding:20px 14px;display:flex;flex-direction:column;gap:14px;z-index:30}
+.style-panel::-webkit-scrollbar{width:6px}
+.style-panel::-webkit-scrollbar-thumb{background:#334155;border-radius:6px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 6px}
+.panel-brand{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:800;letter-spacing:-.3px}
+.brand-mark{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:9px;background:linear-gradient(135deg,#7c6cff,#4f46e5);color:#fff;font-size:15px}
+.panel-close{display:none;background:transparent;border:0;color:#cbd5e1;font-size:24px;line-height:1;padding:2px 6px}
+.panel-search input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#f8fafc;font-size:13px;outline:none}
+.panel-search input::placeholder{color:#94a3b8}
+.panel-search input:focus{border-color:#7c6cff;box-shadow:0 0 0 3px rgba(124,108,255,.2)}
+.panel-label{display:flex;justify-content:space-between;padding:0 6px;font-size:10px;font-weight:700;letter-spacing:1.4px;color:#94a3b8}
+.style-list{display:grid;gap:3px;align-content:start;padding-bottom:8px}
+.style-list button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;padding:9px 11px;border:1px solid transparent;background:transparent;color:#cbd5e1;border-radius:9px;font-size:13px;transition:.18s}
+.style-list button::before{content:'•';color:#475569;font-size:16px}
+.style-list button:hover{background:#1e293b;color:#fff}
+.style-list button.active{background:linear-gradient(135deg,#6d5dfc,#4f46e5);color:#fff;border-color:#8b7dff;font-weight:600;box-shadow:0 6px 16px rgba(79,70,229,.3)}
+.style-list button.active::before{color:#d9ff53}
+.panel-backdrop{display:none}
+.main-area{min-width:0;display:flex;flex-direction:column;flex:1}
+.topbar{display:flex;align-items:center;gap:14px;padding:15px 24px;background:#fff;border-bottom:1px solid #e5e7eb;position:sticky;top:0;z-index:20}
+.menu-btn{display:none;align-items:center;justify-content:center;width:38px;height:38px;flex:none;border:1px solid #d1d5db;border-radius:9px;background:#fff;font-size:18px}
+.topbar-title h1{font-size:22px;line-height:1.2}
+.topbar-title p{color:#64748b;font-size:13px;margin-top:2px}
+.topbar-badge{margin-left:auto;flex:none;padding:6px 11px;border-radius:999px;background:#eef2ff;color:#4f46e5;font-size:12px;font-weight:700;white-space:nowrap}
+.preview-wrap{flex:1;min-width:0;padding:20px 24px}
 
 /* BASE DASHBOARD */
-.dashboard{max-width:1150px;margin:auto;padding:25px;border-radius:20px;min-height:590px;transition:all .35s ease;position:relative;overflow:hidden}
+.dashboard{max-width:1150px;margin:0 auto;padding:25px;border-radius:20px;min-height:590px;transition:all .35s ease;position:relative;overflow:hidden}
 .layout{display:grid;grid-template-columns:220px 1fr;gap:25px;transition:all .35s ease}
 .sidebar{padding:20px;border-radius:15px;transition:all .35s ease}
 .brand{font-size:21px;font-weight:800;margin-bottom:35px}
@@ -47,7 +63,7 @@ button{cursor:pointer;font:inherit}
 .activity{padding:16px;border-radius:12px;background:var(--card);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;transition:all .35s ease}
 .activity .subtitle{margin-bottom:0;font-size:13px}
 .status{color:#16a36a;font-size:12px;font-weight:600}
-.bottom{margin-top:25px;text-align:center;color:#999;font-size:12px;letter-spacing:1px}
+.bottom{padding:0 24px 18px;text-align:center;color:#94a3b8;font-size:11px;letter-spacing:1px}
 
 /* 1. GLASSMORPHISM */
 .glass{--accent:#7765ee;--muted:#5c5a75;--border:rgba(255,255,255,.5);--card:rgba(255,255,255,.55);--hero:linear-gradient(120deg,#6955db,#a38df8);--heroText:white;background:linear-gradient(130deg,#c7c3ff,#e8dcff,#b9dcf8);color:#27244c}
@@ -371,31 +387,68 @@ button{cursor:pointer;font:inherit}
 .luxury .card,.luxury .welcome,.luxury .activity{border:1px solid #6e5a32;border-radius:2px;box-shadow:0 10px 30px rgba(0,0,0,.8)}
 .luxury .status{color:#d4af37}
 
+@media(max-width:900px){
+.app-shell{grid-template-columns:1fr}
+.style-panel{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);height:100dvh;transform:translateX(-100%);transition:transform .25s ease;box-shadow:12px 0 35px rgba(15,23,42,.35)}
+body.panel-open .style-panel{transform:translateX(0)}
+.panel-close{display:block}
+.panel-backdrop{display:block;position:fixed;inset:0;background:rgba(2,6,23,.55);opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:25}
+body.panel-open .panel-backdrop{opacity:1;pointer-events:auto}
+.menu-btn{display:inline-flex}
+.topbar{padding:12px 14px}
+.topbar-title p{display:none}
+.preview-wrap{padding:14px}
+}
 @media(max-width:768px){
 .layout{grid-template-columns:1fr!important}
 .sidebar{padding:12px!important}
 .brand{margin-bottom:12px}
-.nav{display:flex;overflow:auto}
-.nav a{white-space:nowrap}
+.nav{display:flex;overflow-x:auto;gap:8px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.nav::-webkit-scrollbar{height:4px}
+.nav::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+.nav a{flex:0 0 auto;white-space:nowrap;padding:10px 12px}
 .cards{grid-template-columns:1fr!important}
 .cards .card:first-child{grid-column:span 1!important}
 .dashboard{padding:14px}
 .content h2{font-size:22px}
+.topbar-title h1{font-size:18px}
+.topbar-badge{font-size:11px;padding:5px 9px}
+.bottom{padding-bottom:14px}
+}
+@media(max-width:480px){
+.topbar-badge{display:none}
+.welcome{padding:18px}
+.welcome button,.primary{width:100%}
 }
 </style>
 </head>
 <body>
 
-<header class="top">
+<div class="app-shell">
+<aside class="style-panel" id="stylePanel">
+<div class="panel-head">
+<div class="panel-brand"><span class="brand-mark">✦</span><span>14EterUIGallery</span></div>
+<button class="panel-close" id="closePanel" aria-label="Close style list" onclick="togglePanel(false)">×</button>
+</div>
+<div class="panel-search">
+<input type="text" id="filterInput" placeholder="Filter 50 UI styles..." onkeyup="filterStyles()" aria-label="Filter UI styles">
+</div>
+<div class="panel-label"><span>STYLE LIBRARY</span><span id="styleCount">50</span></div>
+<nav class="style-list" id="switcher" aria-label="UI styles"></nav>
+</aside>
+<div class="panel-backdrop" id="panelBackdrop" onclick="togglePanel(false)"></div>
+
+<div class="main-area">
+<header class="topbar">
+<button class="menu-btn" id="menuBtn" aria-label="Open style list" aria-expanded="false" aria-controls="stylePanel" onclick="togglePanel()">☰</button>
+<div class="topbar-title">
 <h1>14EterUIGallery</h1>
 <p>Explore 50 distinct visual identities for your Website-to-App platform.</p>
-<div class="search-bar">
-  <input type="text" id="filterInput" placeholder="Filter 50 UI styles (e.g., Brutalism, Glass, Terminal, Luxury)..." onkeyup="filterStyles()">
 </div>
+<span class="topbar-badge" id="topbarBadge">Glassmorphism</span>
 </header>
 
-<div class="switcher" id="switcher"></div>
-
+<div class="preview-wrap">
 <main class="dashboard glass" id="dashboard">
 <div class="layout">
 <aside class="sidebar">
@@ -460,8 +513,11 @@ button{cursor:pointer;font:inherit}
 </section>
 </div>
 </main>
+</div>
 
-<div class="bottom" id="activeLabel">CURRENT STYLE: GLASSMORPHISM · APPFORGE UI SHOWCASE</div>
+<div class="bottom" id="activeLabel">CURRENT STYLE: GLASSMORPHISM · 14ETERUIGALLERY</div>
+</div>
+</div>
 
 <script>
 const styles = [
@@ -518,28 +574,47 @@ const styles = [
 ];
 
 const switcher = document.getElementById('switcher');
+const menuBtn = document.getElementById('menuBtn');
 
 styles.forEach((s, index) => {
   const btn = document.createElement('button');
+  btn.type = 'button';
   btn.textContent = s.name;
   if (index === 0) btn.classList.add('active');
   btn.onclick = () => change(s.id, s.name, btn);
   switcher.appendChild(btn);
 });
 
+function togglePanel(force) {
+  const open = typeof force === 'boolean' ? force : !document.body.classList.contains('panel-open');
+  document.body.classList.toggle('panel-open', open);
+  menuBtn.setAttribute('aria-expanded', String(open));
+}
+
 function change(styleId, styleName, button) {
   document.getElementById('dashboard').className = 'dashboard ' + styleId;
-  document.querySelectorAll('.switcher button').forEach(b => b.classList.remove('active'));
+  switcher.querySelectorAll('button').forEach(b => b.classList.remove('active'));
   button.classList.add('active');
-  document.getElementById('activeLabel').textContent = `CURRENT STYLE: ${styleName.toUpperCase()} · APPFORGE UI SHOWCASE`;
+  document.getElementById('activeLabel').textContent = `CURRENT STYLE: ${styleName.toUpperCase()} · 14ETERUIGALLERY`;
+  document.getElementById('topbarBadge').textContent = styleName;
+  button.scrollIntoView({ block: 'nearest' });
+  if (window.matchMedia('(max-width: 900px)').matches) togglePanel(false);
 }
 
 function filterStyles() {
-  const query = document.getElementById('filterInput').value.toLowerCase();
-  document.querySelectorAll('.switcher button').forEach(btn => {
-    btn.style.display = btn.textContent.toLowerCase().includes(query) ? 'inline-block' : 'none';
+  const query = document.getElementById('filterInput').value.toLowerCase().trim();
+  let visible = 0;
+  switcher.querySelectorAll('button').forEach(btn => {
+    const match = btn.textContent.toLowerCase().includes(query);
+    btn.style.display = match ? '' : 'none';
+    if (match) visible++;
   });
+  document.getElementById('styleCount').textContent = visible;
 }
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') togglePanel(false);
+});
 </script>
 </body>
 </html>
