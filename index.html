@@ -647,16 +647,23 @@ function fitPreview() {
     previewStage.style.transform = '';
     previewStage.style.width = '';
     previewStage.style.height = '';
+    previewStage.style.marginBottom = '';
     dashboard.style.height = '';
     return;
   }
+  dashboard.style.height = '';
+  previewStage.style.height = '';
+  previewStage.style.marginBottom = '';
   const designWidth = 1100;
-  const designHeight = Math.max(720, dashboard.scrollHeight);
-  const scale = Math.min(1, previewWrap.clientWidth / designWidth);
+  const designHeight = Math.max(720, dashboard.scrollHeight) + 60;
+  const wrapStyle = getComputedStyle(previewWrap);
+  const availableWidth = previewWrap.clientWidth - parseFloat(wrapStyle.paddingLeft) - parseFloat(wrapStyle.paddingRight);
+  const scale = Math.min(1, availableWidth / designWidth);
   previewStage.style.width = designWidth + 'px';
   previewStage.style.transform = `scale(${scale})`;
-  dashboard.style.height = designHeight + 'px';
   previewStage.style.height = designHeight + 'px';
+  previewStage.style.marginBottom = (-designHeight * (1 - scale)) + 'px';
+  dashboard.style.height = designHeight + 'px';
 }
 
 function change(style, button) {
@@ -912,6 +919,8 @@ document.addEventListener('keydown', e => {
 });
 
 window.addEventListener('resize', fitPreview);
+window.addEventListener('load', fitPreview);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPreview);
 
 syncButtons();
 fitPreview();
