@@ -44,6 +44,8 @@ button{cursor:pointer;font:inherit}
 .topbar-title p{color:#64748b;font-size:13px;margin-top:2px}
 .topbar-badge{margin-left:auto;flex:none;padding:6px 11px;border-radius:999px;background:#eef2ff;color:#4f46e5;font-size:12px;font-weight:700;white-space:nowrap}
 .preview-wrap{flex:1;min-width:0;padding:16px 20px;display:flex;flex-direction:column}
+.preview-stage{width:100%;flex:1;display:flex;transform-origin:top left;min-width:0}
+.preview-name{position:absolute;top:14px;right:16px;z-index:5;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 12px;border-radius:999px;background:var(--accent);color:var(--accentText,white);font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;box-shadow:0 4px 12px rgba(0,0,0,.15)}
 
 /* BASE DASHBOARD */
 .dashboard{width:100%;flex:1;margin:0;padding:25px;border-radius:20px;min-height:590px;transition:all .35s ease;position:relative;overflow:hidden}
@@ -405,25 +407,15 @@ body.panel-open .panel-backdrop{opacity:1;pointer-events:auto}
 .preview-wrap{padding:14px}
 }
 @media(max-width:768px){
-.layout{grid-template-columns:1fr!important}
-.sidebar{padding:12px!important}
-.brand{margin-bottom:12px}
-.nav{display:flex;overflow-x:auto;gap:8px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
-.nav::-webkit-scrollbar{height:4px}
-.nav::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
-.nav a{flex:0 0 auto;white-space:nowrap;padding:10px 12px}
-.cards{grid-template-columns:1fr!important}
-.cards .card:first-child{grid-column:span 1!important}
-.dashboard{padding:14px}
-.content h2{font-size:22px}
+.preview-wrap{padding:10px;overflow:hidden}
+.preview-stage{flex:none;transform-origin:top left}
+.dashboard{width:1100px;min-height:720px;flex:none}
 .topbar-title h1{font-size:18px}
 .topbar-badge{font-size:11px;padding:5px 9px}
 .bottom{padding-bottom:14px}
 }
 @media(max-width:480px){
 .topbar-badge{display:none}
-.welcome{padding:18px}
-.welcome button,.primary{width:100%}
 }
 </style>
 </head>
@@ -459,8 +451,10 @@ body.panel-open .panel-backdrop{opacity:1;pointer-events:auto}
 <span class="topbar-badge" id="topbarBadge">Glassmorphism</span>
 </header>
 
-<div class="preview-wrap">
+<div class="preview-wrap" id="previewWrap">
+<div class="preview-stage" id="previewStage">
 <main class="dashboard glass" id="dashboard">
+<div class="preview-name" id="previewName">Glassmorphism</div>
 <div class="layout">
 <aside class="sidebar">
 <div class="brand">✦ 14EterUIGallery</div>
@@ -524,6 +518,7 @@ body.panel-open .panel-backdrop{opacity:1;pointer-events:auto}
 </section>
 </div>
 </main>
+</div>
 </div>
 
 <div class="bottom" id="activeLabel">CURRENT STYLE: GLASSMORPHISM · 14ETERUIGALLERY</div>
@@ -589,6 +584,9 @@ const dashboard = document.getElementById('dashboard');
 const menuBtn = document.getElementById('menuBtn');
 const mixToggle = document.getElementById('mixToggle');
 const mixHint = document.getElementById('mixHint');
+const previewWrap = document.getElementById('previewWrap');
+const previewStage = document.getElementById('previewStage');
+const previewName = document.getElementById('previewName');
 const styleById = id => styles.find(s => s.id === id);
 
 let mixMode = false;
@@ -622,9 +620,27 @@ function syncButtons() {
     : 'Click a style to preview it';
 }
 
-function setStatus(label, badge) {
+function setStatus(label, badge, preview) {
   document.getElementById('activeLabel').textContent = label + ' · 14ETERUIGALLERY';
   document.getElementById('topbarBadge').textContent = badge;
+  previewName.textContent = preview;
+}
+
+function fitPreview() {
+  if (window.innerWidth > 768) {
+    previewStage.style.transform = '';
+    previewStage.style.width = '';
+    previewStage.style.height = '';
+    dashboard.style.height = '';
+    return;
+  }
+  const designWidth = 1100;
+  const designHeight = Math.max(720, dashboard.scrollHeight);
+  const scale = Math.min(1, previewWrap.clientWidth / designWidth);
+  previewStage.style.width = designWidth + 'px';
+  previewStage.style.transform = `scale(${scale})`;
+  dashboard.style.height = designHeight + 'px';
+  previewStage.style.height = (designHeight * scale) + 'px';
 }
 
 function change(style, button) {
@@ -634,8 +650,9 @@ function change(style, button) {
   selected.add(style.id);
   dashboard.removeAttribute('style');
   dashboard.className = 'dashboard ' + style.id;
-  setStatus(`CURRENT STYLE: ${style.name.toUpperCase()}`, style.name);
+  setStatus(`CURRENT STYLE: ${style.name.toUpperCase()}`, style.name, style.name);
   syncButtons();
+  fitPreview();
   button.scrollIntoView({ block: 'nearest' });
   if (window.matchMedia('(max-width: 900px)').matches) togglePanel(false);
 }
@@ -718,8 +735,13 @@ function applyMix() {
   dashboard.style.fontFamily = blend('font', pick('font'));
   dashboard.style.borderRadius = blend('radius', pick('radius'));
   dashboard.style.boxShadow = blend('shadow', pick('shadow'));
-  setStatus(`MIX: ${ids.map(id => styleById(id).name.toUpperCase()).join(' + ')}`, `Remix · ${ids.length}`);
+  setStatus(
+    `MIX: ${ids.map(id => styleById(id).name.toUpperCase()).join(' + ')}`,
+    `Remix · ${ids.length}`,
+    ids.map(id => styleById(id).name).join(' + ')
+  );
   syncButtons();
+  fitPreview();
 }
 
 function toggleStyle(style, button) {
@@ -745,8 +767,9 @@ function toggleMix(force) {
     activeStyle = styleById(lastId) || styleById('glass');
     dashboard.removeAttribute('style');
     dashboard.className = 'dashboard ' + activeStyle.id;
-    setStatus(`CURRENT STYLE: ${activeStyle.name.toUpperCase()}`, activeStyle.name);
+    setStatus(`CURRENT STYLE: ${activeStyle.name.toUpperCase()}`, activeStyle.name, activeStyle.name);
     syncButtons();
+    fitPreview();
   }
 }
 
@@ -779,7 +802,10 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') togglePanel(false);
 });
 
+window.addEventListener('resize', fitPreview);
+
 syncButtons();
+fitPreview();
 </script>
 </body>
 </html>
