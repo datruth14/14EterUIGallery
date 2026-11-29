@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>14EterUIGallery — 50 UI Style Showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Comic+Neue:wght@700&family=Fira+Code:wght@400;600&family=Inter:wght@400;600;800&family=Orbitron:wght@600;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Press+Start+2P&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',Arial,sans-serif;background:#f4f5f9;color:#202333;transition:.3s;padding-bottom:50px}
+button{cursor:pointer;font:inherit}
+.top{padding:28px 5% 15px;text-align:center}
+.top h1{font-size:32px;margin-bottom:8px}
+.top p{color:#666;margin-bottom:16px}
+.search-bar{max-width:420px;margin:0 auto 16px;position:relative}
+.search-bar input{width:100%;padding:10px 16px;border-radius:10px;border:1px solid #d1d5db;font-size:14px;outline:none}
+.search-bar input:focus{border-color:#6455e9;box-shadow:0 0 0 3px rgba(100,85,233,.15)}
+.switcher{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px auto 30px;max-width:1150px;padding:0 15px;max-height:210px;overflow-y:auto}
+.switcher::-webkit-scrollbar{width:6px}
+.switcher::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+.switcher button{padding:8px 13px;border:1px solid #ddd;background:white;border-radius:8px;font-size:13px;transition:.2s}
+.switcher button:hover{border-color:#6455e9;transform:translateY(-1px)}
+.switcher button.active{background:#6455e9;color:white;border-color:#6455e9;font-weight:600}
+
+/* BASE DASHBOARD */
+.dashboard{max-width:1150px;margin:auto;padding:25px;border-radius:20px;min-height:590px;transition:all .35s ease;position:relative;overflow:hidden}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:25px;transition:all .35s ease}
+.sidebar{padding:20px;border-radius:15px;transition:all .35s ease}
+.brand{font-size:21px;font-weight:800;margin-bottom:35px}
+.nav{display:grid;gap:9px}
+.nav a{padding:12px;text-decoration:none;color:inherit;border-radius:9px;transition:.2s;display:block}
+.nav a:first-child{background:var(--accent);color:var(--accentText,white)}
+.content h2{font-size:27px;margin-bottom:8px}
+.subtitle{color:var(--muted);margin-bottom:27px}
+.welcome{padding:24px;border-radius:15px;background:var(--hero);color:var(--heroText);margin-bottom:22px;transition:all .35s ease}
+.welcome h3{font-size:23px;margin-bottom:9px}
+.welcome button,.primary{background:var(--accent);color:var(--accentText,white);border:0;padding:12px 18px;border-radius:9px;margin-top:15px;font-weight:600;transition:.2s}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:20px 0;transition:all .35s ease}
+.card{padding:20px;border-radius:14px;background:var(--card);border:1px solid var(--border);transition:all .35s ease}
+.card .emoji{font-size:25px;margin-bottom:14px}
+.card h3{font-size:16px;margin-bottom:8px}
+.card p{font-size:13px;color:var(--muted);line-height:1.6}
+.card strong{font-size:25px;display:block;margin-bottom:8px}
+.section-title{margin:25px 0 12px}
+.activity{padding:16px;border-radius:12px;background:var(--card);border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;transition:all .35s ease}
+.activity .subtitle{margin-bottom:0;font-size:13px}
+.status{color:#16a36a;font-size:12px;font-weight:600}
+.bottom{margin-top:25px;text-align:center;color:#999;font-size:12px;letter-spacing:1px}
+
+/* 1. GLASSMORPHISM */
+.glass{--accent:#7765ee;--muted:#5c5a75;--border:rgba(255,255,255,.5);--card:rgba(255,255,255,.55);--hero:linear-gradient(120deg,#6955db,#a38df8);--heroText:white;background:linear-gradient(130deg,#c7c3ff,#e8dcff,#b9dcf8);color:#27244c}
+.glass .sidebar,.glass .card,.glass .welcome,.glass .activity{box-shadow:0 10px 35px rgba(101,85,161,.15);border:1px solid rgba(255,255,255,.7);backdrop-filter:blur(20px)}
+.glass .sidebar{background:rgba(255,255,255,.45)}
+
+/* 2. NEUMORPHISM */
+.neumorphism{--accent:#6d5dfc;--muted:#7a8299;--border:transparent;--card:#e0e5ec;--hero:#e0e5ec;--heroText:#31344b;background:#e0e5ec;color:#31344b}
+.neumorphism .sidebar,.neumorphism .card,.neumorphism .welcome,.neumorphism .activity{box-shadow:9px 9px 16px rgb(163,177,198,0.6), -9px -9px 16px rgba(255,255,255, 0.8);border:none}
+.neumorphism .nav a:not(:first-child){box-shadow:inset 3px 3px 6px #b8b9be, inset -3px -3px 6px #fff}
+.neumorphism .welcome button,.neumorphism .primary{box-shadow:6px 6px 12px #b8b9be, -6px -6px 12px #ffffff}
+
+/* 3. SWISS / INTERNATIONAL STYLE */
+.swiss{--accent:#e60000;--muted:#444;--border:#000;--card:#fff;--hero:#000;--heroText:#fff;background:#f2f2f2;color:#000;border-radius:0;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif}
+.swiss .sidebar,.swiss .card,.swiss .welcome,.swiss .activity,.swiss .nav a,.swiss button{border-radius:0!important}
+.swiss .sidebar{background:#fff;border:2px solid #000}
+.swiss .card,.swiss .activity{border:2px solid #000}
+.swiss h2{font-size:36px;font-weight:900;letter-spacing:-1.5px;text-transform:uppercase}
+
+/* 4. BRUTALISM */
+.brutalism{--accent:#0000ff;--muted:#000;--border:#000;--card:#c0c0c0;--hero:#ffff00;--heroText:#000;background:#ffffff;color:#000;border:4px solid #000;border-radius:0;font-family:'Courier New',monospace}
+.brutalism *{border-radius:0!important}
+.brutalism .sidebar{background:#ff00ff;border:3px solid #000}
+.brutalism .card,.brutalism .welcome,.brutalism .activity{border:3px solid #000}
+.brutalism .welcome button,.brutalism .primary{background:#00ff00;color:#000;border:3px solid #000;text-transform:uppercase;font-weight:900}
+
+/* 5. BENTO GRID */
+.bento{--accent:#5a5ce2;--muted:#858595;--border:#ececf2;--card:#fff;--hero:linear-gradient(110deg,#e8eaff,#f3efff);--heroText:#26234e;background:#f5f6fb}
+.bento .sidebar{background:#fff;border-radius:24px}
+.bento .card,.bento .welcome,.bento .activity{border:0;box-shadow:0 4px 20px rgba(0,0,0,.04);border-radius:24px}
+.bento .cards .card:first-child{grid-column:span 2;background:linear-gradient(135deg,#5a5ce2,#7c7ef2);color:white}
+.bento .cards .card:first-child p{color:#e0e0ff}
+
+/* 6. FLAT DESIGN */
+.flat{--accent:#3498db;--muted:#7f8c8d;--border:transparent;--card:#ecf0f1;--hero:#2ecc71;--heroText:#fff;background:#ffffff;color:#2c3e50}
+.flat *{box-shadow:none!important}
+.flat .sidebar{background:#34495e;color:#ecf0f1}
+.flat .welcome button{background:#27ae60}
+.flat .primary{background:#e74c3c}
+
+/* 7. SKEUOMORPHISM */
+.skeuomorphism{--accent:#2b6cb0;--muted:#4a5568;--border:#a0aec0;--card:linear-gradient(180deg,#ffffff 0%,#e2e8f0 100%);--hero:linear-gradient(180deg,#4a5568 0%,#2d3748 100%);--heroText:#fff;background:repeating-linear-gradient(45deg,#cbd5e0,#cbd5e0 10px,#e2e8f0 10px,#e2e8f0 20px);color:#1a202c;border:1px solid #718096}
+.skeuomorphism .sidebar{background:linear-gradient(180deg,#edf2f7,#cbd5e0);border:1px solid #a0aec0;box-shadow:inset 0 1px 0 #fff, 0 4px 8px rgba(0,0,0,.2)}
+.skeuomorphism .card,.skeuomorphism .activity{background:linear-gradient(180deg,#fff,#edf2f7);border:1px solid #a0aec0;box-shadow:inset 0 1px 0 #fff, 0 3px 6px rgba(0,0,0,.15)}
+.skeuomorphism .welcome button,.skeuomorphism .primary{background:linear-gradient(180deg,#63b3ed 0%,#3182ce 100%);border:1px solid #2b6cb0;box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 2px 4px rgba(0,0,0,.3);text-shadow:0 -1px 0 rgba(0,0,0,.4)}
+
+/* 8. AURORA UI */
+.aurora{--accent:#8a56e9;--muted:#ddd1f5;--border:rgba(255,255,255,.18);--card:rgba(255,255,255,.08);--hero:linear-gradient(120deg,#6438ae,#3a4ea7,#1e8b9d);--heroText:white;background:radial-gradient(at 10% 10%,#7946b7,#1c2145 55%,#101b31);color:white}
+.aurora .sidebar{background:rgba(255,255,255,.07);backdrop-filter:blur(15px);border:1px solid rgba(255,255,255,.15)}
+.aurora .card,.aurora .activity{backdrop-filter:blur(20px)}
+.aurora .welcome{border:1px solid rgba(255,255,255,.25)}
+
+/* 9. DARK UI */
+.dark{--accent:#a78bfa;--accentText:#17131f;--muted:#9995ad;--border:#343044;--card:#201e2b;--hero:linear-gradient(110deg,#30284b,#211e35);--heroText:#fff;background:#15131d;color:#eee}
+.dark .sidebar{background:#201e2b}
+
+/* 10. RETRO FUTURISM */
+.retrofuturism{--accent:#ff007f;--muted:#ff9ce3;--border:#ff007f;--card:rgba(22,11,40,.85);--hero:linear-gradient(180deg,#ff5e00 0%,#ff007f 100%);--heroText:#fff;background:linear-gradient(180deg,#120428 0%,#2a0845 70%,#ff007f 100%);color:#00f3ff;font-family:'Orbitron',sans-serif}
+.retrofuturism .sidebar,.retrofuturism .card,.retrofuturism .activity{background:rgba(18,4,40,.85);border:1px solid #00f3ff;box-shadow:0 0 12px rgba(0,243,255,.3)}
+.retrofuturism .welcome{box-shadow:0 0 20px rgba(255,0,127,.5)}
+
+/* 11. EDITORIAL UI */
+.editorial{--accent:#1c1917;--muted:#57534e;--border:#d6d3d1;--card:#fafaf9;--hero:#f5f5f4;--heroText:#1c1917;background:#fafaf9;color:#1c1917;font-family:'Playfair Display',Georgia,serif;border-radius:2px}
+.editorial *{border-radius:0!important}
+.editorial .sidebar{border-right:1px solid #1c1917;background:transparent}
+.editorial .card,.editorial .activity{border:none;border-top:2px solid #1c1917;border-bottom:1px solid #d6d3d1;background:transparent}
+.editorial .welcome{border-top:3px solid #1c1917;border-bottom:3px solid #1c1917}
+.editorial h2{font-style:italic;font-size:32px}
+
+/* 12. NEO-BRUTALISM */
+.neobrutalism{--accent:#d9ff53;--accentText:#111;--muted:#444;--border:#111;--card:#fff;--hero:#ff90e8;--heroText:#111;background:#f7f6f0;color:#111}
+.neobrutalism .sidebar,.neobrutalism .card,.neobrutalism .welcome,.neobrutalism .activity{border:2px solid #111;box-shadow:5px 5px 0 #111;border-radius:6px}
+.neobrutalism .sidebar{background:#90e0ef}
+.neobrutalism .welcome button,.neobrutalism .primary{background:#111;color:#fff;border:2px solid #111;box-shadow:3px 3px 0 #d9ff53}
+
+/* 13. MINIMALISM */
+.minimalism{--accent:#171717;--muted:#858585;--border:#e9e9e9;--card:white;--hero:#f8f8f8;--heroText:#222;background:white;border:1px solid #eee}
+.minimalism .sidebar{background:white;border-right:1px solid #eee;border-radius:0}
+.minimalism .welcome,.minimalism .card,.minimalism .activity,.minimalism button{border-radius:4px}
+
+/* 14. MATERIAL DESIGN */
+.material{--accent:#6200ee;--muted:#666;--border:transparent;--card:#fff;--hero:#6200ee;--heroText:#fff;background:#f5f5f5;color:#212121}
+.material .sidebar{background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.1)}
+.material .card,.material .activity{box-shadow:0 2px 5px rgba(0,0,0,.12);border-radius:8px}
+.material .welcome{box-shadow:0 4px 10px rgba(98,0,238,.3);border-radius:8px}
+.material .welcome button{background:#03dac6;color:#000;box-shadow:0 2px 4px rgba(0,0,0,.2);text-transform:uppercase;letter-spacing:.5px}
+.material .primary{box-shadow:0 3px 6px rgba(0,0,0,.2);text-transform:uppercase}
+
+/* 15. FLUENT DESIGN */
+.fluent{--accent:#0078d4;--muted:#605e5c;--border:rgba(0,0,0,.08);--card:rgba(255,255,255,.75);--hero:linear-gradient(135deg,#0078d4,#005a9e);--heroText:#fff;background:linear-gradient(120deg,#f3f2f1,#e1dfdd);color:#323130}
+.fluent .sidebar{background:rgba(255,255,255,.65);backdrop-filter:blur(25px);border:1px solid rgba(255,255,255,.8);border-radius:8px}
+.fluent .card,.fluent .activity{backdrop-filter:blur(20px);border-radius:8px;box-shadow:0 1.6px 3.6px rgba(0,0,0,.08)}
+.fluent .welcome,.fluent button{border-radius:4px}
+
+/* 16. LIQUID GLASS */
+.liquidglass{--accent:#0a84ff;--muted:#3a3a3c;--border:rgba(255,255,255,.75);--card:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.2));--hero:linear-gradient(135deg,rgba(10,132,255,.75),rgba(94,92,230,.75));--heroText:#fff;background:radial-gradient(circle at 20% 20%,#a8edea 0%,#fed6e3 50%,#d299c2 100%);color:#1c1c1e}
+.liquidglass .sidebar,.liquidglass .card,.liquidglass .welcome,.liquidglass .activity{backdrop-filter:blur(30px) saturate(180%);border:1.5px solid rgba(255,255,255,.8);border-radius:26px;box-shadow:inset 0 2px 4px rgba(255,255,255,.9), 0 12px 30px rgba(0,0,0,.1)}
+.liquidglass .sidebar{background:rgba(255,255,255,.35)}
+
+/* 17. CLAYMORPHISM */
+.claymorphism{--accent:#ff6b6b;--muted:#6c757d;--border:transparent;--card:#fff;--hero:linear-gradient(145deg,#74c0fc,#4dabf7);--heroText:#fff;background:#eef2f7;color:#343a40;border-radius:32px}
+.claymorphism .sidebar,.claymorphism .card,.claymorphism .welcome,.claymorphism .activity{border-radius:28px;border:none;box-shadow:10px 10px 20px rgba(166,180,200,.45), inset -6px -6px 12px rgba(166,180,200,.35), inset 6px 6px 12px rgba(255,255,255,.9)}
+.claymorphism .welcome{box-shadow:10px 10px 20px rgba(77,171,247,.35), inset -6px -6px 12px rgba(28,126,214,.4), inset 6px 6px 12px rgba(255,255,255,.6)}
+.claymorphism button{border-radius:20px;box-shadow:6px 6px 12px rgba(0,0,0,.15), inset 3px 3px 6px rgba(255,255,255,.5)}
+
+/* 18. GRADIENT UI */
+.gradient{--accent:#ff512f;--muted:#ffe4e1;--border:rgba(255,255,255,.25);--card:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05));--hero:linear-gradient(90deg,#ff512f,#dd2476);--heroText:#fff;background:linear-gradient(135deg,#667eea 0%,#764ba2 50%,#ff6a88 100%);color:#fff}
+.gradient .sidebar{background:rgba(0,0,0,.2);backdrop-filter:blur(10px)}
+.gradient .welcome button{background:linear-gradient(90deg,#f6d365,#fda085);color:#222}
+
+/* 19. CYBERPUNK UI */
+.cyberpunk{--accent:#fcee0a;--accentText:#000;--muted:#00f0ff;--border:#fcee0a;--card:#0d0d15;--hero:linear-gradient(90deg,#ff003c,#7000ff);--heroText:#fcee0a;background:#050508;color:#fcee0a;font-family:'Orbitron',sans-serif;border:2px solid #00f0ff;border-radius:0}
+.cyberpunk .sidebar,.cyberpunk .card,.cyberpunk .welcome,.cyberpunk .activity{border-radius:0;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));border:1px solid #00f0ff}
+.cyberpunk .sidebar{background:#0f0f1a}
+.cyberpunk .status{color:#00ff66;text-shadow:0 0 8px #00ff66}
+
+/* 20. Y2K UI */
+.y2k{--accent:#ff00cc;--muted:#4b0082;--border:#fff;--card:linear-gradient(180deg,#ffffff,#d8b4fe);--hero:linear-gradient(90deg,#00f2fe,#4facfe,#ff00cc);--heroText:#fff;background:radial-gradient(circle,#ff9a9e 0%,#fecfef 40%,#a1c4fd 100%);color:#240046;font-family:'Comic Neue',cursive,sans-serif;border:3px solid #fff}
+.y2k .sidebar{background:linear-gradient(180deg,#e0c3fc,#8ec5fc);border:2px solid #fff;box-shadow:0 0 15px rgba(255,0,204,.4)}
+.y2k .card,.y2k .activity{border:2px solid #fff;box-shadow:4px 4px 0 #ff00cc;border-radius:20px}
+.y2k .welcome{border:2px solid #fff;border-radius:25px}
+
+/* 21. MEMPHIS DESIGN */
+.memphis{--accent:#ff4d6d;--muted:#333;--border:#111;--card:#fff;--hero:#ffd166;--heroText:#111;background-color:#4ecdc4;background-image:radial-gradient(#111 2px,transparent 2px),radial-gradient(#ff4d6d 2px,#4ecdc4 2px);background-size:32px 32px;background-position:0 0,16px 16px;color:#111}
+.memphis .sidebar{background:#ff9f1c;border:3px solid #111;box-shadow:6px 6px 0 #111}
+.memphis .card,.memphis .welcome,.memphis .activity{border:3px solid #111;box-shadow:6px 6px 0 #ff4d6d}
+.memphis .cards .card:nth-child(2){background:#ffe66d}
+
+/* 22. BAUHAUS DESIGN */
+.bauhaus{--accent:#d92525;--muted:#333;--border:#111;--card:#f4f1ea;--hero:#1d4e89;--heroText:#f4f1ea;background:#f4f1ea;color:#111;border-radius:0}
+.bauhaus *{border-radius:0!important}
+.bauhaus .sidebar{background:#eab624;border-right:4px solid #111}
+.bauhaus .card,.bauhaus .activity{border:3px solid #111}
+.bauhaus .cards .card:first-child{border-left:10px solid #d92525}
+.bauhaus .cards .card:nth-child(2){border-left:10px solid #1d4e89}
+.bauhaus .cards .card:nth-child(3){border-left:10px solid #eab624}
+
+/* 23. ORGANIC UI */
+.organic{--accent:#4a7c59;--muted:#6b705c;--border:#dad7cd;--card:#fefae0;--hero:#a3b18a;--heroText:#1b261d;background:#f3efe6;color:#283618;border-radius:36px}
+.organic .sidebar{background:#e9edc9;border-radius:30px 12px 30px 12px}
+.organic .card{border-radius:28px 14px 28px 14px;border:none;box-shadow:0 8px 20px rgba(74,124,89,.08)}
+.organic .welcome{border-radius:35px 15px 35px 15px}
+.organic .activity{border-radius:20px}
+
+/* 24. MONOCHROMATIC UI */
+.monochromatic{--accent:#0f172a;--muted:#475569;--border:#cbd5e1;--card:#f8fafc;--hero:#1e293b;--heroText:#f8fafc;background:#e2e8f0;color:#0f172a}
+.monochromatic .sidebar{background:#f1f5f9;border:1px solid #cbd5e1}
+.monochromatic .status{color:#334155}
+
+/* 25. MAXIMALISM */
+.maximalism{--accent:#ff0055;--muted:#fde047;--border:#fde047;--card:linear-gradient(45deg,#4c1d95,#be185d);--hero:linear-gradient(135deg,#f59e0b,#ef4444,#8b5cf6);--heroText:#fff;background:repeating-linear-gradient(-45deg,#1e1b4b,#1e1b4b 15px,#312e81 15px,#312e81 30px);color:#fff;border:5px double #fde047}
+.maximalism .sidebar{background:linear-gradient(180deg,#047857,#065f46);border:3px ridge #fde047}
+.maximalism .card,.maximalism .activity{border:3px dotted #38bdf8;box-shadow:0 0 15px rgba(244,63,94,.6)}
+.maximalism .welcome{border:4px dashed #fff}
+
+/* 26. MOTION UI */
+@keyframes floatCard{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(99,102,241,.5)}50%{box-shadow:0 0 0 10px rgba(99,102,241,0)}}
+.motion{--accent:#6366f1;--muted:#64748b;--border:#e2e8f0;--card:#fff;--hero:linear-gradient(120deg,#6366f1,#ec4899);--heroText:#fff;background:#f8fafc;color:#0f172a}
+.motion .sidebar{background:#fff;box-shadow:0 10px 25px rgba(0,0,0,.05)}
+.motion .card{animation:floatCard 4s ease-in-out infinite}
+.motion .card:nth-child(2){animation-delay:.6s}
+.motion .card:nth-child(3){animation-delay:1.2s}
+.motion .card:hover,.motion .activity:hover{transform:scale(1.03) translateX(4px);border-color:#6366f1}
+.motion .welcome button{animation:pulseGlow 2.5s infinite}
+
+/* 27. 3D UI */
+.threeD{--accent:#3b82f6;--muted:#64748b;--border:#cbd5e1;--card:#fff;--hero:linear-gradient(145deg,#2563eb,#1d4ed8);--heroText:#fff;background:#dbeafe;color:#1e293b}
+.threeD .sidebar,.threeD .card,.threeD .welcome,.threeD .activity{border-bottom:6px solid #94a3b8;border-right:4px solid #cbd5e1;box-shadow:0 12px 20px rgba(30,41,59,.15);transform:perspective(800px) rotateX(1deg)}
+.threeD .sidebar{background:#fff}
+.threeD .welcome{border-bottom:6px solid #1e3a8a;border-right:4px solid #1e40af}
+.threeD button{border-bottom:4px solid #1e3a8a!important}
+
+/* 28. HOLOGRAPHIC UI */
+.holographic{--accent:#8b5cf6;--muted:#4c1d95;--border:rgba(255,255,255,.8);--card:linear-gradient(135deg,rgba(255,255,255,.7),rgba(233,213,255,.5),rgba(186,230,253,.6));--hero:linear-gradient(120deg,#ff9a9e,#fecfef,#a1c4fd,#c2e9fb);--heroText:#1e1b4b;background:linear-gradient(135deg,#e0c3fc 0%,#8ec5fc 33%,#f093fb 66%,#f5576c 100%);color:#1e1b4b}
+.holographic .sidebar,.holographic .card,.holographic .welcome,.holographic .activity{backdrop-filter:blur(16px);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 8px 32px rgba(139,92,246,.2), inset 0 0 15px rgba(255,255,255,.8)}
+.holographic .sidebar{background:rgba(255,255,255,.5)}
+
+/* 29. PIXEL ART UI */
+.pixel{--accent:#e11d48;--muted:#4b5563;--border:#111827;--card:#fef08a;--hero:#3b82f6;--heroText:#fff;background:#86efac;color:#111827;font-family:'Press Start 2P',monospace;font-size:11px;border-radius:0}
+.pixel *{border-radius:0!important}
+.pixel .sidebar,.pixel .card,.pixel .welcome,.pixel .activity{border:4px solid #111827;box-shadow:6px 6px 0 #111827}
+.pixel .sidebar{background:#fca5a5}
+.pixel h2{font-size:16px;line-height:1.5}
+.pixel .welcome h3{font-size:14px;line-height:1.5}
+.pixel .card h3{font-size:11px;line-height:1.4}
+.pixel .card p{font-size:10px}
+
+/* 30. RETRO UI */
+.retro{--accent:#000080;--muted:#333;--border:#808080;--card:#c0c0c0;--hero:#000080;--heroText:#fff;background:#008080;color:#000;font-family:'Tahoma','MS Sans Serif',sans-serif;border-radius:0}
+.retro *{border-radius:0!important}
+.retro .sidebar,.retro .card,.retro .welcome,.retro .activity{background:#c0c0c0;border-top:2px solid #fff;border-left:2px solid #fff;border-right:2px solid #404040;border-bottom:2px solid #404040}
+.retro .welcome{background:#000080}
+.retro button{background:#c0c0c0!important;color:#000!important;border-top:2px solid #fff!important;border-left:2px solid #fff!important;border-right:2px solid #404040!important;border-bottom:2px solid #404040!important}
+
+/* 31. FUTURISTIC UI */
+.futuristic{--accent:#06b6d4;--accentText:#042f2e;--muted:#67e8f9;--border:rgba(6,182,212,.4);--card:rgba(8,51,68,.6);--hero:linear-gradient(135deg,rgba(6,182,212,.25),rgba(59,130,246,.25));--heroText:#ecfeff;background:#020617;color:#ecfeff;font-family:'Space Grotesk',sans-serif;border:1px solid #06b6d4}
+.futuristic .sidebar{background:rgba(15,23,42,.8);border:1px solid rgba(6,182,212,.4)}
+.futuristic .card,.futuristic .welcome,.futuristic .activity{box-shadow:inset 0 0 20px rgba(6,182,212,.15)}
+
+/* 32. ORGANIC MINIMALISM */
+.organicminimal{--accent:#6b705c;--muted:#a5a58d;--border:#e6e2d6;--card:#fbfaf6;--hero:#ede8dc;--heroText:#3f4238;background:#f7f4ec;color:#3f4238}
+.organicminimal .sidebar{background:#f2eee4;border-radius:24px}
+.organicminimal .card,.organicminimal .welcome,.organicminimal .activity{border-radius:22px;box-shadow:none}
+
+/* 33. SOFT UI */
+.soft{--accent:#818cf8;--muted:#94a3b8;--border:transparent;--card:#ffffff;--hero:linear-gradient(135deg,#e0e7ff,#fae8ff);--heroText:#3730a3;background:#f8fafc;color:#475569}
+.soft .sidebar,.soft .card,.soft .activity{background:#fff;box-shadow:0 12px 32px rgba(148,163,184,.14);border-radius:22px}
+.soft .welcome{border-radius:22px}
+
+/* 34. HIGH-CONTRAST UI */
+.highcontrast{--accent:#ffff00;--accentText:#000;--muted:#fff;--border:#fff;--card:#000;--hero:#000;--heroText:#ffff00;background:#000;color:#fff;border:3px solid #fff}
+.highcontrast .sidebar,.highcontrast .card,.highcontrast .welcome,.highcontrast .activity{border:2px solid #fff;background:#000}
+.highcontrast .status{color:#00ff00;font-weight:800}
+
+/* 35. TYPOGRAPHY-DRIVEN UI */
+.typography{--accent:#dc2626;--muted:#525252;--border:#e5e5e5;--card:transparent;--hero:transparent;--heroText:#0a0a0a;background:#fff;color:#0a0a0a;font-family:'Playfair Display',serif}
+.typography .sidebar{border-right:1px solid #0a0a0a;border-radius:0;background:transparent}
+.typography .welcome{padding:10px 0 24px;border-bottom:2px solid #0a0a0a;border-radius:0}
+.typography .welcome h3{font-size:38px;line-height:1.1;letter-spacing:-1px}
+.typography .card{border:none;border-bottom:1px solid #d4d4d4;border-radius:0;padding:15px 0}
+.typography .card strong{font-size:44px;font-family:'Inter',sans-serif;font-weight:900}
+.typography .emoji{display:none}
+
+/* 36. OUTLINE UI */
+.outline{--accent:#2563eb;--muted:#64748b;--border:#2563eb;--card:transparent;--hero:transparent;--heroText:#1e3a8a;background:#f8fafc;color:#1e3a8a}
+.outline .sidebar,.outline .card,.outline .welcome,.outline .activity{background:transparent;border:1.5px solid #2563eb}
+.outline .nav a:first-child{background:transparent;border:1.5px solid #2563eb;color:#2563eb;font-weight:700}
+.outline button{background:transparent!important;border:1.5px solid #2563eb!important;color:#2563eb!important}
+
+/* 37. LAYERED UI */
+.layered{--accent:#4f46e5;--muted:#6b7280;--border:#e5e7eb;--card:#fff;--hero:#312e81;--heroText:#fff;background:#e5e7eb;color:#111827}
+.layered .sidebar{background:#f9fafb;box-shadow:0 4px 6px rgba(0,0,0,.05);z-index:1}
+.layered .welcome{box-shadow:0 20px 25px -5px rgba(49,46,129,.35);transform:translateY(-4px);position:relative;z-index:3}
+.layered .card{box-shadow:0 10px 15px -3px rgba(0,0,0,.1);position:relative;z-index:2}
+.layered .activity{box-shadow:0 2px 4px rgba(0,0,0,.05)}
+
+/* 38. CARD-BASED UI */
+.cardbased{--accent:#0d9488;--muted:#64748b;--border:#cbd5e1;--card:#fff;--hero:#0f766e;--heroText:#fff;background:#f1f5f9;color:#0f172a}
+.cardbased .sidebar{background:#fff;border:1px solid #e2e8f0;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.cardbased .card{border-top:4px solid #0d9488;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.cardbased .activity{border-left:4px solid #0d9488;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+
+/* 39. MODULAR UI */
+.modular{--accent:#ea580c;--muted:#57534e;--border:#d6d3d1;--card:#fff;--hero:#292524;--heroText:#fff;background:#e7e5e4;color:#1c1917;padding:16px}
+.modular .layout{gap:12px}
+.modular .cards{gap:12px}
+.modular .sidebar,.modular .card,.modular .welcome,.modular .activity{border-radius:6px;border:1px solid #d6d3d1;background:#fff}
+.modular .welcome{background:#292524}
+
+/* 40. ASYMMETRIC GRID UI */
+.asymmetric{--accent:#db2777;--muted:#6b7280;--border:#f3e8ff;--card:#fff;--hero:linear-gradient(120deg,#9333ea,#db2777);--heroText:#fff;background:#fdf4ff;color:#3b0764}
+.asymmetric .layout{grid-template-columns:250px 1fr}
+.asymmetric .cards{grid-template-columns:1.6fr 1fr 1fr}
+.asymmetric .cards .card:first-child{transform:rotate(-1deg);border:2px solid #db2777}
+.asymmetric .cards .card:last-child{transform:translateY(10px)}
+.asymmetric .sidebar{background:#fff;border-radius:24px 4px 24px 4px}
+
+/* 41. GRADIENT MESH UI */
+.gradientmesh{--accent:#ec4899;--muted:#4c1d95;--border:rgba(255,255,255,.5);--card:rgba(255,255,255,.65);--hero:linear-gradient(135deg,#8b5cf6,#ec4899);--heroText:#fff;background-color:#ff99ee;background-image:radial-gradient(at 40% 20%,hsla(28,100%,74%,1) 0px,transparent 50%),radial-gradient(at 80% 0%,hsla(189,100%,56%,1) 0px,transparent 50%),radial-gradient(at 0% 50%,hsla(355,100%,93%,1) 0px,transparent 50%),radial-gradient(at 80% 50%,hsla(340,100%,76%,1) 0px,transparent 50%),radial-gradient(at 0% 100%,hsla(22,100%,77%,1) 0px,transparent 50%);color:#1e1b4b}
+.gradientmesh .sidebar,.gradientmesh .card,.gradientmesh .activity{backdrop-filter:blur(16px);background:rgba(255,255,255,.6)}
+
+/* 42. GLASSMORPHIC NEUMORPHISM */
+.glassneu{--accent:#6366f1;--muted:#64748b;--border:rgba(255,255,255,.7);--card:rgba(235,240,248,.65);--hero:linear-gradient(135deg,rgba(99,102,241,.85),rgba(168,85,247,.85));--heroText:#fff;background:linear-gradient(135deg,#dbeafe,#e2e8f0);color:#1e293b}
+.glassneu .sidebar,.glassneu .card,.glassneu .activity{backdrop-filter:blur(14px);box-shadow:8px 8px 18px rgba(148,163,184,.35), -8px -8px 18px rgba(255,255,255,.85), inset 0 1px 1px rgba(255,255,255,.9)}
+.glassneu .sidebar{background:rgba(235,240,248,.55)}
+
+/* 43. INDUSTRIAL UI */
+.industrial{--accent:#f97316;--accentText:#000;--muted:#a8a29e;--border:#57534e;--card:#292524;--hero:#1c1917;--heroText:#f97316;background:#1c1917;color:#e7e5e4;font-family:'Space Grotesk',monospace;border:4px solid #44403c;border-radius:4px}
+.industrial .sidebar{background:#292524;border:2px solid #57534e;border-radius:2px}
+.industrial .welcome{border:2px solid #f97316;background:repeating-linear-gradient(-45deg,#1c1917,#1c1917 10px,#292524 10px,#292524 20px)}
+.industrial .card,.industrial .activity{border-radius:2px;border-left:4px solid #f97316}
+
+/* 44. TERMINAL UI */
+.terminal{--accent:#22c55e;--accentText:#000;--muted:#4ade80;--border:#22c55e;--card:#050505;--hero:#050505;--heroText:#22c55e;background:#000;color:#22c55e;font-family:'Fira Code',monospace;border:2px solid #22c55e;border-radius:4px}
+.terminal *{border-radius:0!important}
+.terminal .sidebar{background:#050505;border-right:1px dashed #22c55e}
+.terminal .card,.terminal .welcome,.terminal .activity{border:1px dashed #22c55e}
+.terminal .brand::before{content:">_ "}
+.terminal .status{color:#22c55e}
+
+/* 45. DASHBOARD-CENTRIC UI */
+.dashboardcentric{--accent:#2563eb;--muted:#64748b;--border:#e2e8f0;--card:#fff;--hero:#1e293b;--heroText:#fff;background:#f1f5f9;color:#0f172a;padding:14px}
+.dashboardcentric .layout{grid-template-columns:180px 1fr;gap:14px}
+.dashboardcentric .sidebar{background:#0f172a;color:#cbd5e1;padding:14px}
+.dashboardcentric .welcome{padding:14px 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.dashboardcentric .welcome button{margin-top:0}
+.dashboardcentric .cards{gap:10px;margin:12px 0}
+.dashboardcentric .card{padding:14px}
+.dashboardcentric .activity{padding:10px 14px;margin-bottom:6px}
+
+/* 46. HANDCRAFTED UI */
+.handcrafted{--accent:#b45309;--muted:#78350f;--border:#92400e;--card:#fef3c7;--hero:#fde68a;--heroText:#451a03;background:#fffbeb;color:#451a03;font-family:'Comic Neue',cursive,sans-serif}
+.handcrafted .sidebar,.handcrafted .card,.handcrafted .welcome,.handcrafted .activity{border:2px dashed #92400e;border-radius:18px 6px 20px 8px;box-shadow:3px 4px 0 rgba(146,64,14,.2)}
+.handcrafted .sidebar{background:#fef3c7}
+
+/* 47. ILLUSTRATIVE UI */
+.illustrative{--accent:#7c3aed;--muted:#5b21b6;--border:#c4b5fd;--card:#fff;--hero:linear-gradient(135deg,#fde047,#fb923c);--heroText:#3b0764;background:#ede9fe;color:#2e1065}
+.illustrative .sidebar{background:#ddd6fe;border:2px solid #8b5cf6}
+.illustrative .card{border:2px solid #8b5cf6;border-radius:20px;box-shadow:0 6px 0 #8b5cf6}
+.illustrative .card .emoji{font-size:38px;background:#fef08a;width:60px;height:60px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid #2e1065}
+.illustrative .welcome{border:2px solid #2e1065;box-shadow:0 6px 0 #2e1065}
+
+/* 48. VIBRANT UI */
+.vibrant{--accent:#ff006e;--muted:#3a0ca3;--border:transparent;--card:#fff;--hero:linear-gradient(90deg,#ffbe0b,#fb5607,#ff006e,#8338ec,#3a86ff);--heroText:#fff;background:#ffbe0b;color:#140152}
+.vibrant .sidebar{background:#3a86ff;color:#fff}
+.vibrant .cards .card:nth-child(1){background:#ff006e;color:#fff}
+.vibrant .cards .card:nth-child(2){background:#8338ec;color:#fff}
+.vibrant .cards .card:nth-child(3){background:#06d6a0;color:#140152}
+.vibrant .cards .card p{color:inherit;opacity:.9}
+.vibrant .activity{background:#fff;border:3px solid #8338ec}
+
+/* 49. MONOSPACE UI */
+.monospace{--accent:#0284c7;--muted:#64748b;--border:#cbd5e1;--card:#f8fafc;--hero:#0f172a;--heroText:#38bdf8;background:#f1f5f9;color:#0f172a;font-family:'Fira Code',monospace}
+.monospace .sidebar{background:#fff;border:1px solid #cbd5e1}
+.monospace .card,.monospace .welcome,.monospace .activity{border-radius:4px}
+
+/* 50. LUXURY UI */
+.luxury{--accent:#d4af37;--accentText:#0a0a0a;--muted:#a39e93;--border:#4a3f28;--card:#141414;--hero:linear-gradient(135deg,#1c1915,#0d0d0d);--heroText:#f3e5ab;background:#0a0a0a;color:#f3e5ab;font-family:'Cinzel',serif;border:1px solid #d4af37}
+.luxury .sidebar{background:#111;border-right:1px solid #4a3f28;border-radius:0}
+.luxury .card,.luxury .welcome,.luxury .activity{border:1px solid #6e5a32;border-radius:2px;box-shadow:0 10px 30px rgba(0,0,0,.8)}
+.luxury .status{color:#d4af37}
+
+@media(max-width:768px){
+.layout{grid-template-columns:1fr!important}
+.sidebar{padding:12px!important}
+.brand{margin-bottom:12px}
+.nav{display:flex;overflow:auto}
+.nav a{white-space:nowrap}
+.cards{grid-template-columns:1fr!important}
+.cards .card:first-child{grid-column:span 1!important}
+.dashboard{padding:14px}
+.content h2{font-size:22px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+<h1>14EterUIGallery</h1>
+<p>Explore 50 distinct visual identities for your Website-to-App platform.</p>
+<div class="search-bar">
+  <input type="text" id="filterInput" placeholder="Filter 50 UI styles (e.g., Brutalism, Glass, Terminal, Luxury)..." onkeyup="filterStyles()">
+</div>
+</header>
+
+<div class="switcher" id="switcher"></div>
+
+<main class="dashboard glass" id="dashboard">
+<div class="layout">
+<aside class="sidebar">
+<div class="brand">✦ 14EterUIGallery</div>
+<nav class="nav">
+<a href="#" onclick="return false">⌂ Dashboard</a>
+<a href="#" onclick="return false">＋ Create App</a>
+<a href="#" onclick="return false">▣ My Applications</a>
+<a href="#" onclick="return false">⚙ Settings</a>
+<a href="#" onclick="return false">♧ Play Store</a>
+<a href="#" onclick="return false">? Help Center</a>
+</nav>
+</aside>
+
+<section class="content">
+<h2>Welcome back, Developer 👋</h2>
+<p class="subtitle">Build, customize and publish your websites as Android apps.</p>
+
+<div class="welcome">
+<div>
+<h3>Turn your website into an app.</h3>
+<p>Start building your next Android application in minutes.</p>
+</div>
+<button onclick="alert('Website builder coming soon!')">＋ Create New App</button>
+</div>
+
+<div class="cards">
+<div class="card">
+<div class="emoji">📱</div>
+<h3>Total Applications</h3>
+<strong>12</strong>
+<p>Your created applications</p>
+</div>
+<div class="card">
+<div class="emoji">📦</div>
+<h3>Builds Completed</h3>
+<strong>28</strong>
+<p>Successful Android builds</p>
+</div>
+<div class="card">
+<div class="emoji">🚀</div>
+<h3>Published Apps</h3>
+<strong>5</strong>
+<p>Apps submitted to Play Store</p>
+</div>
+</div>
+
+<h3 class="section-title">Recent Applications</h3>
+<div class="activity">
+<div><strong>My Online Store</strong><p class="subtitle">store.example.com</p></div>
+<span class="status">● Build completed</span>
+</div>
+<div class="activity">
+<div><strong>My News Portal</strong><p class="subtitle">news.example.com</p></div>
+<span class="status">● Published</span>
+</div>
+<div class="activity">
+<div><strong>Business Website</strong><p class="subtitle">business.example.com</p></div>
+<span class="status">● Ready to build</span>
+</div>
+<button class="primary" onclick="alert('Opening applications...')">View All Applications →</button>
+</section>
+</div>
+</main>
+
+<div class="bottom" id="activeLabel">CURRENT STYLE: GLASSMORPHISM · APPFORGE UI SHOWCASE</div>
+
+<script>
+const styles = [
+  { id: 'glass', name: 'Glassmorphism' },
+  { id: 'neumorphism', name: 'Neumorphism' },
+  { id: 'swiss', name: 'Swiss / International Style' },
+  { id: 'brutalism', name: 'Brutalism' },
+  { id: 'bento', name: 'Bento Grid' },
+  { id: 'flat', name: 'Flat Design' },
+  { id: 'skeuomorphism', name: 'Skeuomorphism' },
+  { id: 'aurora', name: 'Aurora UI' },
+  { id: 'dark', name: 'Dark UI' },
+  { id: 'retrofuturism', name: 'Retro Futurism' },
+  { id: 'editorial', name: 'Editorial UI' },
+  { id: 'neobrutalism', name: 'Neo-Brutalism' },
+  { id: 'minimalism', name: 'Minimalism' },
+  { id: 'material', name: 'Material Design' },
+  { id: 'fluent', name: 'Fluent Design' },
+  { id: 'liquidglass', name: 'Liquid Glass' },
+  { id: 'claymorphism', name: 'Claymorphism' },
+  { id: 'gradient', name: 'Gradient UI' },
+  { id: 'cyberpunk', name: 'Cyberpunk UI' },
+  { id: 'y2k', name: 'Y2K UI' },
+  { id: 'memphis', name: 'Memphis Design' },
+  { id: 'bauhaus', name: 'Bauhaus Design' },
+  { id: 'organic', name: 'Organic UI' },
+  { id: 'monochromatic', name: 'Monochromatic UI' },
+  { id: 'maximalism', name: 'Maximalism' },
+  { id: 'motion', name: 'Motion UI' },
+  { id: 'threeD', name: '3D UI' },
+  { id: 'holographic', name: 'Holographic UI' },
+  { id: 'pixel', name: 'Pixel Art UI' },
+  { id: 'retro', name: 'Retro UI' },
+  { id: 'futuristic', name: 'Futuristic UI' },
+  { id: 'organicminimal', name: 'Organic Minimalism' },
+  { id: 'soft', name: 'Soft UI' },
+  { id: 'highcontrast', name: 'High-Contrast UI' },
+  { id: 'typography', name: 'Typography-Driven UI' },
+  { id: 'outline', name: 'Outline UI' },
+  { id: 'layered', name: 'Layered UI' },
+  { id: 'cardbased', name: 'Card-Based UI' },
+  { id: 'modular', name: 'Modular UI' },
+  { id: 'asymmetric', name: 'Asymmetric Grid UI' },
+  { id: 'gradientmesh', name: 'Gradient Mesh UI' },
+  { id: 'glassneu', name: 'Glassmorphic Neumorphism' },
+  { id: 'industrial', name: 'Industrial UI' },
+  { id: 'terminal', name: 'Terminal UI' },
+  { id: 'dashboardcentric', name: 'Dashboard-Centric UI' },
+  { id: 'handcrafted', name: 'Handcrafted UI' },
+  { id: 'illustrative', name: 'Illustrative UI' },
+  { id: 'vibrant', name: 'Vibrant UI' },
+  { id: 'monospace', name: 'Monospace UI' },
+  { id: 'luxury', name: 'Luxury UI' }
+];
+
+const switcher = document.getElementById('switcher');
+
+styles.forEach((s, index) => {
+  const btn = document.createElement('button');
+  btn.textContent = s.name;
+  if (index === 0) btn.classList.add('active');
+  btn.onclick = () => change(s.id, s.name, btn);
+  switcher.appendChild(btn);
+});
+
+function change(styleId, styleName, button) {
+  document.getElementById('dashboard').className = 'dashboard ' + styleId;
+  document.querySelectorAll('.switcher button').forEach(b => b.classList.remove('active'));
+  button.classList.add('active');
+  document.getElementById('activeLabel').textContent = `CURRENT STYLE: ${styleName.toUpperCase()} · APPFORGE UI SHOWCASE`;
+}
+
+function filterStyles() {
+  const query = document.getElementById('filterInput').value.toLowerCase();
+  document.querySelectorAll('.switcher button').forEach(btn => {
+    btn.style.display = btn.textContent.toLowerCase().includes(query) ? 'inline-block' : 'none';
+  });
+}
+</script>
+</body>
+</html>
