@@ -30,6 +30,15 @@ button{cursor:pointer;font:inherit}
 .mix-row button:hover{border-color:#7c6cff;color:#fff}
 .mix-row button.on{background:#d9ff53;color:#0f172a;border-color:#d9ff53}
 .mix-hint{padding:0 6px;font-size:11px;color:#94a3b8;min-height:15px}
+.prompt-box{display:grid;gap:7px;padding:10px 6px 2px;margin-top:2px;border-top:1px solid #1e293b}
+.prompt-box textarea{width:100%;min-height:54px;resize:vertical;padding:9px 10px;border-radius:9px;border:1px solid #334155;background:#1e293b;color:#f8fafc;font:inherit;font-size:12px;outline:none}
+.prompt-box textarea::placeholder{color:#94a3b8}
+.prompt-box textarea:focus{border-color:#7c6cff;box-shadow:0 0 0 3px rgba(124,108,255,.2)}
+.prompt-actions{display:flex;gap:6px}
+.prompt-actions button{flex:1;padding:8px 6px;border-radius:8px;border:1px solid #7c6cff;background:#7c6cff;color:#fff;font-size:11px;font-weight:700;transition:.18s}
+.prompt-actions button:last-child{background:#1e293b;color:#cbd5e1;border-color:#334155}
+.prompt-actions button:hover{filter:brightness(1.12)}
+.copy-status{min-height:14px;font-size:11px;color:#d9ff53}
 .style-list{display:grid;gap:3px;align-content:start;padding-bottom:8px}
 .style-list button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;padding:9px 11px;border:1px solid transparent;background:transparent;color:#cbd5e1;border-radius:9px;font-size:13px;transition:.18s}
 .style-list button::before{content:'•';color:#475569;font-size:16px}
@@ -437,6 +446,14 @@ body.panel-open .panel-backdrop{opacity:1;pointer-events:auto}
 <button id="resetMix" onclick="resetMix()">Reset</button>
 </div>
 <div class="mix-hint" id="mixHint">Click a style to preview it</div>
+<div class="prompt-box">
+<textarea id="projectIdea" placeholder="Describe your project (e.g. a sneaker store landing page)..." aria-label="Project description"></textarea>
+<div class="prompt-actions">
+<button id="copyPrompt" onclick="copyPrompt()">Copy AI prompt</button>
+<button id="copyCss" onclick="copyCss()">Copy CSS</button>
+</div>
+<div class="copy-status" id="copyStatus"></div>
+</div>
 <nav class="style-list" id="switcher" aria-label="UI styles"></nav>
 </aside>
 <div class="panel-backdrop" id="panelBackdrop" onclick="togglePanel(false)"></div>
@@ -785,6 +802,99 @@ function resetMix() {
   selected.clear();
   selected.add('glass');
   applyMix();
+}
+
+function styleTokens() {
+  const previousTransition = dashboard.style.transition;
+  dashboard.style.transition = 'none';
+  const cs = getComputedStyle(dashboard);
+  const tokens = {
+    accent: cs.getPropertyValue('--accent').trim(),
+    muted: cs.getPropertyValue('--muted').trim(),
+    card: cs.getPropertyValue('--card').trim(),
+    hero: cs.getPropertyValue('--hero').trim(),
+    color: cs.color,
+    bg: cs.backgroundColor,
+    image: cs.backgroundImage,
+    font: cs.fontFamily,
+    radius: cs.borderRadius,
+    shadow: cs.boxShadow
+  };
+  dashboard.style.transition = previousTransition;
+  return tokens;
+}
+
+function currentStyleIds() {
+  return mixMode ? [...selected] : [activeStyle.id];
+}
+
+function buildCss() {
+  const t = styleTokens();
+  const lines = ['/* 14EterUIGallery — mixed UI */', '.mixed-ui {'];
+  [['--accent', t.accent], ['--muted', t.muted], ['--card', t.card], ['--hero', t.hero]].forEach(([key, value]) => {
+    if (value) lines.push(`  ${key}: ${value};`);
+  });
+  lines.push(
+    `  color: ${t.color};`,
+    `  background-color: ${t.bg};`,
+    `  background-image: ${t.image};`,
+    `  font-family: ${t.font};`,
+    `  border-radius: ${t.radius};`,
+    `  box-shadow: ${t.shadow};`,
+    '}',
+    `/* Styles mixed: ${currentStyleIds().map(id => styleById(id).name).join(' + ')} */`
+  );
+  return lines.join('\n');
+}
+
+function buildPrompt() {
+  const names = currentStyleIds().map(id => styleById(id).name);
+  const project = document.getElementById('projectIdea').value.trim();
+  const t = styleTokens();
+  return [
+    `Build this project: ${project || 'my website/app'}.`,
+    '',
+    names.length === 1
+      ? `Use this UI style: ${names[0]}.`
+      : `Use a UI that blends these visual styles: ${names.join(' + ')}.`,
+    'Apply this exact visual language across the whole site:',
+    `- Accent color: ${t.accent || t.color}`,
+    `- Body text color: ${t.color}`,
+    `- Background: ${t.image !== 'none' ? t.image + ' over ' + t.bg : t.bg}`,
+    `- Typography: ${t.font}`,
+    `- Corner radius: ${t.radius}`,
+    `- Elevation / shadow: ${t.shadow}`,
+    '',
+    'Keep the layout responsive and consistent with these tokens. Do not replace the mixed style with a generic template.'
+  ].join('\n');
+}
+
+async function copyText(text, message) {
+  const status = document.getElementById('copyStatus');
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    ok = true;
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    ta.remove();
+  }
+  status.textContent = ok ? message : 'Copy failed — please select the text manually.';
+  setTimeout(() => { status.textContent = ''; }, 2500);
+}
+
+function copyPrompt() {
+  copyText(buildPrompt(), 'AI prompt copied to clipboard');
+}
+
+function copyCss() {
+  copyText(buildCss(), 'Mixed UI CSS copied to clipboard');
 }
 
 function filterStyles() {
