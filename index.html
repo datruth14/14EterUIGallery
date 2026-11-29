@@ -413,10 +413,9 @@ body.panel-open .panel-backdrop{opacity:1;pointer-events:auto}
 .menu-btn{display:inline-flex}
 .topbar{padding:12px 14px}
 .topbar-title p{display:none}
-.preview-wrap{padding:14px}
 }
 @media(max-width:768px){
-.preview-wrap{padding:10px;overflow:hidden}
+.preview-wrap{overflow:hidden}
 .preview-stage{flex:none;transform-origin:top left}
 .dashboard{width:1100px;min-height:720px;flex:none}
 .topbar-title h1{font-size:18px}
@@ -657,7 +656,7 @@ function fitPreview() {
   previewStage.style.width = designWidth + 'px';
   previewStage.style.transform = `scale(${scale})`;
   dashboard.style.height = designHeight + 'px';
-  previewStage.style.height = (designHeight * scale) + 'px';
+  previewStage.style.height = designHeight + 'px';
 }
 
 function change(style, button) {
