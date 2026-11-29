@@ -25,12 +25,17 @@ button{cursor:pointer;font:inherit}
 .panel-search input::placeholder{color:#94a3b8}
 .panel-search input:focus{border-color:#7c6cff;box-shadow:0 0 0 3px rgba(124,108,255,.2)}
 .panel-label{display:flex;justify-content:space-between;padding:0 6px;font-size:10px;font-weight:700;letter-spacing:1.4px;color:#94a3b8}
+.mix-row{display:flex;gap:6px;padding:0 6px}
+.mix-row button{flex:1;padding:7px 6px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-size:11px;font-weight:700;white-space:nowrap;transition:.18s}
+.mix-row button:hover{border-color:#7c6cff;color:#fff}
+.mix-row button.on{background:#d9ff53;color:#0f172a;border-color:#d9ff53}
+.mix-hint{padding:0 6px;font-size:11px;color:#94a3b8;min-height:15px}
 .style-list{display:grid;gap:3px;align-content:start;padding-bottom:8px}
 .style-list button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;padding:9px 11px;border:1px solid transparent;background:transparent;color:#cbd5e1;border-radius:9px;font-size:13px;transition:.18s}
 .style-list button::before{content:'•';color:#475569;font-size:16px}
 .style-list button:hover{background:#1e293b;color:#fff}
 .style-list button.active{background:linear-gradient(135deg,#6d5dfc,#4f46e5);color:#fff;border-color:#8b7dff;font-weight:600;box-shadow:0 6px 16px rgba(79,70,229,.3)}
-.style-list button.active::before{color:#d9ff53}
+.style-list button.active::before{content:'✓';color:#d9ff53}
 .panel-backdrop{display:none}
 .main-area{min-width:0;display:flex;flex-direction:column;flex:1}
 .topbar{display:flex;align-items:center;gap:14px;padding:15px 24px;background:#fff;border-bottom:1px solid #e5e7eb;position:sticky;top:0;z-index:20}
@@ -434,6 +439,12 @@ body.panel-open .panel-backdrop{opacity:1;pointer-events:auto}
 <input type="text" id="filterInput" placeholder="Filter 50 UI styles..." onkeyup="filterStyles()" aria-label="Filter UI styles">
 </div>
 <div class="panel-label"><span>STYLE LIBRARY</span><span id="styleCount">50</span></div>
+<div class="mix-row">
+<button id="mixToggle" onclick="toggleMix()" aria-pressed="false">MIX OFF</button>
+<button id="randomMix" onclick="randomMix()">⚄ Random</button>
+<button id="resetMix" onclick="resetMix()">Reset</button>
+</div>
+<div class="mix-hint" id="mixHint">Click a style to preview it</div>
 <nav class="style-list" id="switcher" aria-label="UI styles"></nav>
 </aside>
 <div class="panel-backdrop" id="panelBackdrop" onclick="togglePanel(false)"></div>
@@ -574,14 +585,23 @@ const styles = [
 ];
 
 const switcher = document.getElementById('switcher');
+const dashboard = document.getElementById('dashboard');
 const menuBtn = document.getElementById('menuBtn');
+const mixToggle = document.getElementById('mixToggle');
+const mixHint = document.getElementById('mixHint');
+const styleById = id => styles.find(s => s.id === id);
 
-styles.forEach((s, index) => {
+let mixMode = false;
+let activeStyle = styleById('glass');
+let lastId = 'glass';
+const selected = new Set(['glass']);
+
+styles.forEach(s => {
   const btn = document.createElement('button');
   btn.type = 'button';
+  btn.dataset.id = s.id;
   btn.textContent = s.name;
-  if (index === 0) btn.classList.add('active');
-  btn.onclick = () => change(s.id, s.name, btn);
+  btn.onclick = () => mixMode ? toggleStyle(s, btn) : change(s, btn);
   switcher.appendChild(btn);
 });
 
@@ -591,14 +611,157 @@ function togglePanel(force) {
   menuBtn.setAttribute('aria-expanded', String(open));
 }
 
-function change(styleId, styleName, button) {
-  document.getElementById('dashboard').className = 'dashboard ' + styleId;
-  switcher.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-  button.classList.add('active');
-  document.getElementById('activeLabel').textContent = `CURRENT STYLE: ${styleName.toUpperCase()} · 14ETERUIGALLERY`;
-  document.getElementById('topbarBadge').textContent = styleName;
+function syncButtons() {
+  switcher.querySelectorAll('button').forEach(btn => {
+    const on = mixMode ? selected.has(btn.dataset.id) : btn.dataset.id === activeStyle.id;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+  mixHint.textContent = mixMode
+    ? `${selected.size} style${selected.size === 1 ? '' : 's'} in mix · click to add or remove`
+    : 'Click a style to preview it';
+}
+
+function setStatus(label, badge) {
+  document.getElementById('activeLabel').textContent = label + ' · 14ETERUIGALLERY';
+  document.getElementById('topbarBadge').textContent = badge;
+}
+
+function change(style, button) {
+  activeStyle = style;
+  lastId = style.id;
+  selected.clear();
+  selected.add(style.id);
+  dashboard.removeAttribute('style');
+  dashboard.className = 'dashboard ' + style.id;
+  setStatus(`CURRENT STYLE: ${style.name.toUpperCase()}`, style.name);
+  syncButtons();
   button.scrollIntoView({ block: 'nearest' });
   if (window.matchMedia('(max-width: 900px)').matches) togglePanel(false);
+}
+
+function probeStyle(id) {
+  const el = document.createElement('div');
+  el.className = 'dashboard ' + id;
+  el.style.cssText = 'position:absolute!important;left:-99999px!important;top:0!important;width:900px!important;height:600px!important;visibility:hidden!important;transition:none!important';
+  document.body.appendChild(el);
+  const cs = getComputedStyle(el);
+  const data = {
+    font: cs.fontFamily,
+    color: cs.color,
+    bgColor: cs.backgroundColor,
+    bgImage: cs.backgroundImage,
+    radius: cs.borderTopLeftRadius,
+    shadow: cs.boxShadow
+  };
+  ['--accent','--accentText','--muted','--border','--card','--hero','--heroText'].forEach(v => {
+    data[v] = cs.getPropertyValue(v).trim();
+  });
+  el.remove();
+  return data;
+}
+
+function parseColor(value) {
+  if (value === 'transparent') return [0, 0, 0, 0];
+  const rgb = value.match(/rgba?\(([^)]+)\)/);
+  if (rgb) {
+    const p = rgb[1].split(',').map(Number);
+    return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+  }
+  const hex = value.match(/^#([0-9a-f]{3,8})$/i);
+  if (hex) {
+    let h = hex[1];
+    if (h.length === 3) h = h.split('').map(c => c + c).join('');
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), h.length >= 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1];
+  }
+  return null;
+}
+
+function blendColors(values) {
+  const colors = values.map(parseColor).filter(Boolean);
+  if (!colors.length) return values[0];
+  const sum = [0, 0, 0, 0];
+  colors.forEach(c => c.forEach((n, i) => sum[i] += n));
+  return `rgba(${Math.round(sum[0] / colors.length)}, ${Math.round(sum[1] / colors.length)}, ${Math.round(sum[2] / colors.length)}, ${(sum[3] / colors.length).toFixed(2)})`;
+}
+
+function blend(name, values) {
+  const vals = values.filter(v => v !== undefined && v !== null && v !== '');
+  if (!vals.length) return '';
+  if (name === 'font') {
+    const base = getComputedStyle(document.body).fontFamily;
+    return vals.find(v => v !== base) || vals[0];
+  }
+  if (name === 'shadow') return vals.find(v => v !== 'none') || 'none';
+  if (name === 'radius') {
+    const nums = vals.map(v => parseFloat(v)).filter(n => !isNaN(n));
+    return nums.length ? (nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(1) + 'px' : vals[0];
+  }
+  if (vals.some(v => /gradient\(/i.test(v))) return vals[0];
+  if (vals.every(v => parseColor(v))) return blendColors(vals);
+  return vals[0];
+}
+
+function applyMix() {
+  const ids = [...selected];
+  const data = ids.map(probeStyle);
+  const pick = key => data.map(d => d[key]);
+  dashboard.className = 'dashboard ' + ids.join(' ');
+  dashboard.removeAttribute('style');
+  ['--accent','--accentText','--muted','--border','--card','--hero','--heroText'].forEach(v => {
+    const value = blend(v, pick(v));
+    if (value) dashboard.style.setProperty(v, value);
+  });
+  dashboard.style.backgroundColor = blend('bgColor', pick('bgColor'));
+  dashboard.style.backgroundImage = blend('bgImage', pick('bgImage'));
+  dashboard.style.color = blend('color', pick('color'));
+  dashboard.style.fontFamily = blend('font', pick('font'));
+  dashboard.style.borderRadius = blend('radius', pick('radius'));
+  dashboard.style.boxShadow = blend('shadow', pick('shadow'));
+  setStatus(`MIX: ${ids.map(id => styleById(id).name.toUpperCase()).join(' + ')}`, `Remix · ${ids.length}`);
+  syncButtons();
+}
+
+function toggleStyle(style, button) {
+  if (selected.has(style.id)) {
+    if (selected.size > 1) selected.delete(style.id);
+  } else {
+    selected.add(style.id);
+  }
+  lastId = style.id;
+  applyMix();
+  button.scrollIntoView({ block: 'nearest' });
+}
+
+function toggleMix(force) {
+  mixMode = typeof force === 'boolean' ? force : !mixMode;
+  mixToggle.classList.toggle('on', mixMode);
+  mixToggle.textContent = mixMode ? 'MIX ON' : 'MIX OFF';
+  mixToggle.setAttribute('aria-pressed', String(mixMode));
+  if (mixMode) {
+    if (!selected.size) selected.add('glass');
+    applyMix();
+  } else {
+    activeStyle = styleById(lastId) || styleById('glass');
+    dashboard.removeAttribute('style');
+    dashboard.className = 'dashboard ' + activeStyle.id;
+    setStatus(`CURRENT STYLE: ${activeStyle.name.toUpperCase()}`, activeStyle.name);
+    syncButtons();
+  }
+}
+
+function randomMix() {
+  if (!mixMode) toggleMix(true);
+  selected.clear();
+  while (selected.size < 3) selected.add(styles[Math.floor(Math.random() * styles.length)].id);
+  applyMix();
+}
+
+function resetMix() {
+  if (!mixMode) return;
+  selected.clear();
+  selected.add('glass');
+  applyMix();
 }
 
 function filterStyles() {
@@ -615,6 +778,8 @@ function filterStyles() {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') togglePanel(false);
 });
+
+syncButtons();
 </script>
 </body>
 </html>
